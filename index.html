@@ -1,0 +1,2202 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JIWLIWCAMERA — ระบบจองคิวเช่ากล้องดิจิตอล</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-blush: #f7edf0;
+      --bg-lilac: #ece4f0;
+      --card-cream: #fffdfd;
+      --ink-plum: #4d2f4b;
+      --ink-muted: #7e617b;
+      --accent-rose: #d97a9d;
+      --accent-rose-deep: #b85379;
+      --accent-lilac: #9d7bb0;
+      --accent-mint: #4f9d7a;
+      --mint-bg: #eaf8f1;
+      --mint-border: #9fd8be;
+      --busy-bg: #ffe4ea;
+      --busy-border: #f2a7b8;
+      --busy-ink: #b52d4e;
+      --gingham-pink: rgba(235, 177, 198, 0.48);
+      --gingham-lilac: rgba(206, 184, 224, 0.36);
+      --border-soft: #f0dce5;
+      --shadow-card: 0 14px 36px rgba(98, 61, 95, 0.12);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Mali', sans-serif;
+      color: var(--ink-plum);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(238, 198, 216, 0.72), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(209, 188, 230, 0.72), transparent 44%),
+        radial-gradient(circle at 50% 92%, rgba(244, 212, 224, 0.65), transparent 48%),
+        linear-gradient(155deg, var(--bg-blush) 0%, var(--bg-lilac) 100%);
+      padding: 20px 14px 56px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.48;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 22px, var(--gingham-pink) 22px, var(--gingham-pink) 44px),
+        repeating-linear-gradient(90deg, transparent, transparent 22px, var(--gingham-lilac) 22px, var(--gingham-lilac) 44px);
+    }
+
+    .page-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .stationery-frame {
+      background: var(--card-cream);
+      border-radius: 30px;
+      padding: 24px 20px 28px;
+      box-shadow: var(--shadow-card);
+      border: 2px solid #ffffff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 720px) {
+      .stationery-frame {
+        padding: 32px 34px 36px;
+      }
+    }
+
+    .stationery-frame::after {
+      content: "";
+      display: block;
+      height: 18px;
+      margin: 28px -34px -36px;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 9px, rgba(227, 157, 184, 0.42) 9px, rgba(227, 157, 184, 0.42) 18px),
+        repeating-linear-gradient(90deg, transparent, transparent 9px, rgba(196, 167, 222, 0.36) 9px, rgba(196, 167, 222, 0.36) 18px);
+    }
+
+    .brand-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .brand-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-rose-deep);
+      background: #fdf0f5;
+      border: 1px solid #f5d6e2;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(1.7rem, 4vw, 2.4rem);
+      letter-spacing: 0.14em;
+      font-weight: 700;
+      color: var(--ink-plum);
+    }
+
+    .brand-subtitle {
+      margin: 6px 0 0;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    .cute-sticker-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .cute-sticker {
+      background: #fff6fa;
+      border: 1.5px solid #f2cfe0;
+      color: var(--ink-plum);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .admin-storage-banner {
+      margin-top: 16px;
+      background: linear-gradient(120deg, #faf3ff 0%, #fff4f8 100%);
+      border: 1.5px dashed #dcb8e6;
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .admin-storage-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-plum);
+      font-weight: 700;
+    }
+
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #35a872;
+      box-shadow: 0 0 0 4px rgba(53, 168, 114, 0.2);
+      display: inline-block;
+    }
+
+    .admin-storage-sub {
+      color: var(--ink-muted);
+      font-weight: 400;
+      font-size: 0.8rem;
+      margin-top: 2px;
+    }
+
+    .admin-storage-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: 1.5px solid #e2c5ec;
+      background: #ffffff;
+      color: var(--ink-plum);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .mini-btn:hover {
+      background: #f6ebfa;
+      border-color: var(--accent-lilac);
+    }
+
+    .nav-tabs {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px 0 24px;
+    }
+
+    .nav-tab {
+      border: 2px solid var(--border-soft);
+      background: #fff8fb;
+      color: var(--ink-plum);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .nav-tab:hover {
+      border-color: var(--accent-rose);
+      transform: translateY(-1px);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, var(--accent-rose) 0%, var(--accent-lilac) 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(190, 91, 128, 0.25);
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .section-note {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .camera-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+
+    @media (min-width: 720px) {
+      .camera-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .camera-card {
+      background: linear-gradient(180deg, #ffffff 0%, #fff7fa 100%);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      transition: all 0.2s ease;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .camera-card.selected {
+      border-color: var(--accent-rose);
+      box-shadow: 0 10px 24px rgba(217, 122, 157, 0.22);
+      background: linear-gradient(180deg, #ffffff 0%, #fff0f6 100%);
+    }
+
+    .camera-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .camera-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: #f5ecfb;
+      color: #7c5694;
+    }
+
+    .selected-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--accent-rose);
+      color: #fff;
+      display: none;
+    }
+
+    .camera-card.selected .selected-pill {
+      display: inline-block;
+    }
+
+    .camera-visual {
+      height: 162px;
+      border-radius: var(--radius-md);
+      background-color: #fff6fa;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 14px, rgba(235, 177, 198, 0.42) 14px, rgba(235, 177, 198, 0.42) 28px),
+        repeating-linear-gradient(90deg, transparent, transparent 14px, rgba(206, 184, 224, 0.35) 14px, rgba(206, 184, 224, 0.35) 28px);
+      border: 2px solid #ffffff;
+      box-shadow: inset 0 0 0 1.5px #f1d3e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      padding: 10px;
+    }
+
+    .camera-name {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--ink-plum);
+    }
+
+    .camera-spec {
+      margin: 3px 0 12px;
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+    }
+
+    .package-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .pkg-btn {
+      border: 1.5px solid #ebd4e0;
+      background: #ffffff;
+      border-radius: var(--radius-sm);
+      padding: 9px 6px;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.16s ease;
+      color: var(--ink-plum);
+    }
+
+    .pkg-btn:hover {
+      border-color: var(--accent-rose);
+      background: #fff5f9;
+    }
+
+    .pkg-btn.active {
+      background: var(--accent-rose);
+      border-color: var(--accent-rose);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(217, 122, 157, 0.3);
+    }
+
+    .pkg-days {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .pkg-price {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .booking-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 840px) {
+      .booking-layout {
+        grid-template-columns: 1.05fr 0.95fr;
+        align-items: start;
+      }
+    }
+
+    .soft-box {
+      background: #ffffff;
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .cal-month-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .cal-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid #ebd2e0;
+      background: #fff7fa;
+      color: var(--ink-plum);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cal-nav-btn:hover {
+      background: var(--accent-rose);
+      color: #ffffff;
+      border-color: var(--accent-rose);
+    }
+
+    .cal-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .dot-free { background: var(--mint-bg); border: 1px solid var(--mint-border); }
+    .dot-busy { background: var(--busy-bg); border: 1px solid var(--busy-border); }
+    .dot-picked { background: linear-gradient(135deg, var(--accent-rose), var(--accent-lilac)); }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .day-cell {
+      min-height: 58px;
+      width: 100%;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      position: relative;
+      padding: 3px 2px;
+      line-height: 1.15;
+    }
+
+    .day-subtag {
+      font-size: 0.63rem;
+      font-weight: 700;
+      margin-top: 2px;
+      letter-spacing: -0.02em;
+    }
+
+    .day-cell.empty {
+      background: transparent;
+      cursor: default;
+    }
+
+    .day-cell.past {
+      background: #f6f3f7;
+      color: #b7a8b6;
+      cursor: not-allowed;
+    }
+
+    .day-cell.free {
+      background: var(--mint-bg);
+      color: #25684b;
+      border-color: var(--mint-border);
+    }
+
+    .day-cell.free:hover {
+      transform: scale(1.03);
+      border-color: var(--accent-mint);
+    }
+
+    .day-cell.busy {
+      background: var(--busy-bg);
+      color: var(--busy-ink);
+      border-color: var(--busy-border);
+      cursor: not-allowed;
+    }
+
+    .day-cell.in-range {
+      background: #fce3ee;
+      color: var(--accent-rose-deep);
+      border-color: var(--accent-rose);
+    }
+
+    .day-cell.start-end {
+      background: linear-gradient(135deg, var(--accent-rose) 0%, var(--accent-lilac) 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 10px rgba(190, 91, 128, 0.3);
+    }
+
+    .day-cell.conflict-range {
+      background: #ffd8e2;
+      color: #9e1b3b;
+      border-color: #e05270;
+    }
+
+    .busy-dates-box {
+      margin-top: 14px;
+      background: #fff5f8;
+      border: 1.5px solid #f5ccd9;
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      font-size: 0.81rem;
+    }
+
+    .busy-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .busy-chip {
+      background: #ffe1e8;
+      color: #a82445;
+      border: 1px solid #f4b2c2;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    .form-label {
+      display: flex;
+      align-items: flex-end;
+      min-height: 2.35em;
+      line-height: 1.25;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--ink-plum);
+    }
+
+    .form-hint {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      height: 42px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid #e7d0dc;
+      background: #fffafd;
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--ink-plum);
+      transition: border-color 0.15s ease;
+    }
+
+    .form-input-file {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--accent-rose);
+      background: #ffffff;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      align-items: start;
+    }
+
+    .two-col > div {
+      min-width: 0;
+    }
+
+    .id-preview-box {
+      margin-top: 8px;
+      border: 1.5px dashed #e6bfd2;
+      background: #fff7fb;
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      display: none;
+    }
+
+    .id-preview-box.show {
+      display: block;
+    }
+
+    .id-preview-img {
+      width: 100%;
+      max-height: 132px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      border: 1px solid #f0d4e1;
+    }
+
+    .id-thumb {
+      width: 72px;
+      height: 46px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #e8c7d7;
+      display: block;
+    }
+
+    .summary-box {
+      background: #fdf3f8;
+      border: 1.5px dashed #eab9cf;
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      margin: 14px 0;
+      font-size: 0.86rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .summary-row:last-child {
+      margin-bottom: 0;
+      padding-top: 7px;
+      border-top: 1px solid #f0cde0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--accent-rose-deep);
+    }
+
+    .alert-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .alert-box.show {
+      display: block;
+    }
+
+    .alert-error {
+      background: #ffe6ec;
+      color: #b32446;
+      border: 1px solid #f5b3c3;
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--accent-rose) 0%, var(--accent-lilac) 100%);
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(190, 91, 128, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(190, 91, 128, 0.34);
+    }
+
+    .slip-card {
+      margin-top: 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #fff7fb 100%);
+      border: 2px solid #f0bfd5;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: none;
+    }
+
+    .slip-card.show {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .slip-header {
+      text-align: center;
+      border-bottom: 1.5px dashed #ecc4d7;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .slip-script {
+      font-family: 'Caveat', cursive;
+      font-size: 1.7rem;
+      color: var(--accent-rose-deep);
+      line-height: 1;
+    }
+
+    .slip-pre {
+      background: #fffafd;
+      border: 1px solid #f2dce7;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-family: 'Mali', sans-serif;
+      font-size: 0.84rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      margin: 0 0 12px;
+      color: var(--ink-plum);
+    }
+
+    .secondary-btn {
+      border: 1.5px solid var(--accent-rose);
+      background: #ffffff;
+      color: var(--accent-rose-deep);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .secondary-btn:hover {
+      background: #fff0f6;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-soft);
+      background: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      min-width: 780px;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid #f5e6ee;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #fdf2f7;
+      font-weight: 700;
+      color: var(--ink-plum);
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .st-booked { background: #fff0f6; color: #b84872; border: 1px solid #f3c2d5; }
+    .st-active { background: #e8f0fe; color: #2b59a8; border: 1px solid #bfd3f8; }
+    .st-returned { background: #e7f6ef; color: #266c4d; border: 1px solid #a6dac2; }
+    .st-cancelled { background: #f3f0f4; color: #7e6e7d; border: 1px solid #ded5de; }
+
+    .action-mini {
+      border: 1px solid #e5c6d6;
+      background: #fff9fc;
+      color: var(--ink-plum);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-right: 4px;
+      margin-bottom: 2px;
+    }
+
+    .action-mini:hover {
+      background: #ffe8f2;
+    }
+
+    .action-mini.danger {
+      color: #b42346;
+      border-color: #f3bcc9;
+      background: #fff3f6;
+    }
+
+    .footer-sign {
+      text-align: center;
+      margin-top: 22px;
+      font-family: 'Caveat', cursive;
+      font-size: 1.65rem;
+      color: var(--accent-lilac);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(52, 28, 50, 0.42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      max-width: 480px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 18px 40px rgba(48, 24, 46, 0.25);
+      border: 2px solid #f2d6e4;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <main class="stationery-frame">
+      <header class="brand-header">
+        <div class="brand-eyebrow">Digital Camera Queue &amp; Calendar</div>
+        <h1 class="brand-title">JIWLIWCAMERA</h1>
+        <p class="brand-subtitle">เช็คคิวว่าง เลือกวัน-เวลารับคืนกล้อง และเก็บประวัติการจองในเครื่องแอดมิน</p>
+
+        <div class="cute-sticker-bar">
+          <span class="cute-sticker">📸 แถม SD Card + แบต + ที่ชาร์จ</span>
+          <span class="cute-sticker">📅 แสดงวัน "ไม่ว่าง" อัตโนมัติ</span>
+          <span class="cute-sticker">🪪 แนบรูปบัตรประชาชนผู้เช่า</span>
+        </div>
+
+        <div class="admin-storage-banner">
+          <div class="admin-storage-info">
+            <span class="live-dot" title="Saved on device"></span>
+            <div>
+              <div>บันทึกประวัติบนเครื่องแอดมินอัตโนมัติ (<span id="storageCountLabel">0</span> รายการ)</div>
+              <div class="admin-storage-sub" id="storageLastSavedLabel">พร้อมใช้งานและสำรองข้อมูลได้ทันที</div>
+            </div>
+          </div>
+          <div class="admin-storage-actions">
+            <button type="button" class="mini-btn" id="btnQuickHistory">เปิดประวัติเครื่องแอดมิน</button>
+            <button type="button" class="mini-btn" id="btnExportJson">สำรอง .JSON</button>
+            <button type="button" class="mini-btn" id="btnExportCsv">โหลด .CSV</button>
+            <button type="button" class="mini-btn" id="btnImportTrigger">นำเข้าไฟล์</button>
+            <input type="file" id="importFileInput" accept=".json,.csv" style="display:none;" />
+          </div>
+        </div>
+      </header>
+
+      <nav class="nav-tabs" aria-label="เมนูหลัก">
+        <button type="button" class="nav-tab active" data-tab="booking">จองคิว &amp; ปฏิทิน</button>
+        <button type="button" class="nav-tab" data-tab="queue">ตารางคิวจอง (<span id="activeQueueCount">0</span>)</button>
+        <button type="button" class="nav-tab" data-tab="history">ประวัติเครื่องแอดมิน (<span id="historyCountTab">0</span>)</button>
+      </nav>
+
+      <!-- TAB 1: BOOKING & CALENDAR -->
+      <section id="tab-booking" class="view-panel active">
+        <div class="section-heading">
+          <h2>1. เลือกรุ่นกล้องและแพ็กเกจเช่า</h2>
+          <span class="section-note">คลิกที่รุ่นกล้องหรือแพ็กเกจเพื่ออัปเดตคิวว่างในปฏิทิน</span>
+        </div>
+
+        <div class="camera-grid" id="cameraCatalog"></div>
+
+        <div class="section-heading">
+          <h2>2. เลือกวัน-เวลาและกรอกข้อมูลผู้เช่า</h2>
+          <span class="section-note">วันที่ติดคิวจะขึ้นป้าย "ไม่ว่าง" ชัดเจนและกดจองซ้อนไม่ได้</span>
+        </div>
+
+        <div class="booking-layout">
+          <div class="soft-box">
+            <div class="cal-header">
+              <button type="button" class="cal-nav-btn" id="prevMonthBtn" aria-label="เดือนก่อนหน้า">&lsaquo;</button>
+              <div class="cal-month-title" id="calMonthTitle">เดือน</div>
+              <button type="button" class="cal-nav-btn" id="nextMonthBtn" aria-label="เดือนถัดไป">&rsaquo;</button>
+            </div>
+
+            <div class="cal-legend">
+              <span class="legend-item"><span class="legend-dot dot-free"></span> ว่าง</span>
+              <span class="legend-item"><span class="legend-dot dot-busy"></span> ไม่ว่าง</span>
+              <span class="legend-item"><span class="legend-dot dot-picked"></span> วันที่เลือกเช่า</span>
+            </div>
+
+            <div class="cal-weekdays">
+              <div>อา</div>
+              <div>จ</div>
+              <div>อ</div>
+              <div>พ</div>
+              <div>พฤ</div>
+              <div>ศ</div>
+              <div>ส</div>
+            </div>
+            <div class="cal-days" id="calDaysGrid"></div>
+
+            <div class="busy-dates-box">
+              <strong>📌 วันที่ "ไม่ว่าง" ของรุ่นที่เลือก:</strong>
+              <div class="busy-chip-list" id="busyDatesSummary"></div>
+            </div>
+          </div>
+
+          <div class="soft-box">
+            <form id="bookingForm">
+              <div class="two-col form-group">
+                <div>
+                  <label class="form-label" for="startDateInput">วันที่เริ่มรับกล้อง</label>
+                  <input type="date" class="form-input" id="startDateInput" required />
+                </div>
+                <div>
+                  <label class="form-label" for="endDateInput">วันที่คืนกล้อง </label>
+                  <input type="date" class="form-input" id="endDateInput" readonly />
+                </div>
+              </div>
+
+              <div class="two-col form-group">
+                <div>
+                  <label class="form-label" for="pickupTimeInput">เวลารับกล้อง</label>
+                  <input type="time" class="form-input" id="pickupTimeInput" value="10:00" required />
+                </div>
+                <div>
+                  <label class="form-label" for="returnTimeInput">เวลาคืนกล้อง</label>
+                  <input type="time" class="form-input" id="returnTimeInput" value="18:00" required />
+                </div>
+              </div>
+
+              <div class="two-col form-group">
+                <div>
+                  <label class="form-label" for="customerNameInput">ชื่อผู้เช่า / ชื่อเล่น</label>
+                  <input type="text" class="form-input" id="customerNameInput" placeholder="เช่น น้องมินท์ / พิมพ์ชนก" required />
+                </div>
+                <div>
+                  <label class="form-label" for="customerPhoneInput">เบอร์โทรศัพท์</label>
+                  <input type="tel" class="form-input" id="customerPhoneInput" placeholder="เช่น 08X-XXX-XXXX" required />
+                </div>
+              </div>
+
+              <div class="two-col form-group">
+                <div>
+                  <label class="form-label" for="customerContactInput">ช่องทางติดต่อ (IG / LINE)</label>
+                  <input type="text" class="form-input" id="customerContactInput" placeholder="เช่น @ig หรือ LINE ID" required />
+                </div>
+                <div>
+                  <label class="form-label" for="customerIdCardPhotoInput">แนบรูปบัตรประชาชน</label>
+                  <input type="file" class="form-input form-input-file" id="customerIdCardPhotoInput" accept="image/*" required />
+                  <div class="form-hint">แนบรูปถ่ายบัตรประชาชนผู้เช่าเพื่อยืนยันตัวตน</div>
+                  <div class="id-preview-box" id="idCardPreviewBox">
+                    <img id="idCardPreviewImg" class="id-preview-img" alt="ตัวอย่างรูปบัตรประชาชน" />
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px; gap:8px;">
+                      <span id="idCardFileName" style="font-size:0.74rem; color:var(--ink-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+                      <button type="button" class="action-mini danger" id="clearIdCardBtn" style="margin:0;">ลบรูป</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="customerNoteInput">หมายเหตุเพิ่มเติม (ถ้ามี)</label>
+                <input type="text" class="form-input" id="customerNoteInput" placeholder="เช่น จุดนัดรับกล้อง / ฝากคำขอเพิ่มเติม" />
+              </div>
+
+              <div class="summary-box">
+                <div class="summary-row">
+                  <span>รุ่นกล้อง:</span>
+                  <strong id="sumCamera">-</strong>
+                </div>
+                <div class="summary-row">
+                  <span>แพ็กเกจ:</span>
+                  <span id="sumPackage">-</span>
+                </div>
+                <div class="summary-row">
+                  <span>ช่วงวัน-เวลา:</span>
+                  <span id="sumSchedule">-</span>
+                </div>
+                <div class="summary-row">
+                  <span>ยอดค่าเช่าสุทธิ:</span>
+                  <span id="sumPrice">0 บาท</span>
+                </div>
+              </div>
+
+              <div id="bookingAlert" class="alert-box"></div>
+
+              <button type="submit" class="primary-btn">ยืนยันจองคิว &amp; บันทึกประวัติ</button>
+            </form>
+
+            <div id="bookingSlip" class="slip-card">
+              <div class="slip-header">
+                <div class="slip-script">Booking Confirmed</div>
+                <div style="font-size:0.86rem; color:var(--ink-muted);">บันทึกคิวและอัปเดตปฏิทินเรียบร้อย</div>
+              </div>
+              <pre id="slipText" class="slip-pre"></pre>
+              <div id="slipIdCardBox" style="display:none; margin-bottom:12px;">
+                <div style="font-size:0.78rem; font-weight:700; margin-bottom:4px;">รูปบัตรประชาชนที่แนบ:</div>
+                <img id="slipIdCardImg" class="id-thumb" style="width:120px; height:76px;" alt="รูปบัตรประชาชนในใบยืนยัน" />
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button type="button" class="secondary-btn" id="copySlipBtn">คัดลอกข้อความยืนยันการจอง</button>
+                <button type="button" class="mini-btn" id="goQueueAfterSlipBtn">ดูในตารางคิว</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: QUEUE LIST -->
+      <section id="tab-queue" class="view-panel">
+        <div class="section-heading">
+          <h2>ตารางจองคิว</h2>
+          <span class="section-note">เมื่อเปลี่ยนสถานะเป็น "คืนแล้ว" หรือ "ยกเลิกแล้ว" วันจะกลับมาเป็น "ว่าง" ในปฏิทินทันที</span>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-group">
+            <select class="form-select" id="queueCameraFilter" style="width:auto;">
+              <option value="all">ทุกรุ่นกล้อง</option>
+              <option value="a2200">Canon PowerShot A2200</option>
+              <option value="a2300">Canon PowerShot A2300</option>
+            </select>
+            <select class="form-select" id="queueStatusFilter" style="width:auto;">
+              <option value="active_only">คิวที่กำลังใช้งาน / รอรับ</option>
+              <option value="all">ทุกสถานะ</option>
+              <option value="booked">จองแล้ว</option>
+              <option value="active">กำลังเช่า</option>
+              <option value="returned">คืนแล้ว</option>
+              <option value="cancelled">ยกเลิกแล้ว</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>รหัสคิว</th>
+                <th>รุ่นกล้อง</th>
+                <th>วัน-เวลารับ</th>
+                <th>วัน-เวลาคืน</th>
+                <th>ผู้เช่า / ติดต่อ</th>
+                <th>ราคา</th>
+                <th>สถานะ</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="queueTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: ADMIN DEVICE HISTORY -->
+      <section id="tab-history" class="view-panel">
+        <div class="section-heading">
+          <h2>ประวัติการจองในเครื่องแอดมิน</h2>
+          <span class="section-note">ค้นหาได้ทั้งชื่อผู้เช่า เบอร์โทร ช่องทางติดต่อ หรือรหัสคิว</span>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-group">
+            <input type="text" class="form-input" id="historySearchInput" placeholder="ค้นหาชื่อ, เบอร์โทร, IG/LINE หรือรหัสคิว..." style="width:260px;" />
+            <select class="form-select" id="historyCameraFilter" style="width:auto;">
+              <option value="all">ทุกรุ่นกล้อง</option>
+              <option value="a2200">Canon PowerShot A2200</option>
+              <option value="a2300">Canon PowerShot A2300</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <button type="button" class="mini-btn" id="btnExportJson2">สำรองไฟล์ .JSON</button>
+            <button type="button" class="mini-btn" id="btnExportCsv2">ส่งออก .CSV</button>
+            <button type="button" class="action-mini danger" id="btnClearAllHistory">ล้างประวัติทั้งหมด</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>วันที่บันทึก</th>
+                <th>รหัสคิว</th>
+                <th>กล้อง &amp; แพ็กเกจ</th>
+                <th>ช่วงวัน-เวลา</th>
+                <th>ชื่อ / เบอร์โทร / ช่องทางติดต่อ</th>
+                <th>รูปบัตรประชาชน</th>
+                <th>ยอดเงิน</th>
+                <th>สถานะ</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="footer-sign">thank you — JIWLIWCAMERA</div>
+    </main>
+  </div>
+
+  <!-- MODAL FOR EDITING BOOKING -->
+  <div class="modal-backdrop" id="editModalBackdrop" aria-hidden="true">
+    <div class="modal-card">
+      <h3 style="margin:0 0 12px;">แก้ไขรายละเอียดการจอง</h3>
+      <form id="editBookingForm">
+        <input type="hidden" id="editBookingId" />
+        <div class="two-col form-group">
+          <div>
+            <label class="form-label" for="editStartDate">วันที่เริ่มเช่า</label>
+            <input type="date" class="form-input" id="editStartDate" required />
+          </div>
+          <div>
+            <label class="form-label" for="editEndDate">วันที่คืนกล้อง</label>
+            <input type="date" class="form-input" id="editEndDate" required />
+          </div>
+        </div>
+        <div class="two-col form-group">
+          <div>
+            <label class="form-label" for="editPickupTime">เวลารับ</label>
+            <input type="time" class="form-input" id="editPickupTime" required />
+          </div>
+          <div>
+            <label class="form-label" for="editReturnTime">เวลาคืน</label>
+            <input type="time" class="form-input" id="editReturnTime" required />
+          </div>
+        </div>
+        <div class="two-col form-group">
+          <div>
+            <label class="form-label" for="editCustomerName">ชื่อผู้เช่า</label>
+            <input type="text" class="form-input" id="editCustomerName" required />
+          </div>
+          <div>
+            <label class="form-label" for="editCustomerPhone">เบอร์โทร</label>
+            <input type="tel" class="form-input" id="editCustomerPhone" required />
+          </div>
+        </div>
+        <div class="two-col form-group">
+          <div>
+            <label class="form-label" for="editCustomerContact">ช่องทางติดต่อ</label>
+            <input type="text" class="form-input" id="editCustomerContact" required />
+          </div>
+          <div>
+            <label class="form-label" for="editIdCardPhotoInput">เปลี่ยนรูปบัตรประชาชน</label>
+            <input type="file" class="form-input form-input-file" id="editIdCardPhotoInput" accept="image/*" />
+          </div>
+        </div>
+        <div class="form-group">
+          <div id="editIdCardPreviewWrap" style="display:none;">
+            <img id="editIdCardPreviewImg" class="id-thumb" style="width:120px; height:76px;" alt="รูปบัตรประชาชนที่แก้ไข" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editStatus">สถานะคิว</label>
+          <select class="form-select" id="editStatus">
+            <option value="booked">จองแล้ว</option>
+            <option value="active">กำลังเช่า</option>
+            <option value="returned">คืนแล้ว</option>
+            <option value="cancelled">ยกเลิกแล้ว</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editNote">หมายเหตุ</label>
+          <input type="text" class="form-input" id="editNote" />
+        </div>
+        <div id="editAlert" class="alert-box alert-error"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+          <button type="button" class="mini-btn" id="closeEditModalBtn">ยกเลิก</button>
+          <button type="submit" class="secondary-btn">บันทึกการแก้ไข</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const CAMERAS = {
+      a2200: {
+        id: 'a2200',
+        name: 'Canon PowerShot A2200',
+        colorLabel: 'ตัวเครื่องสีดำ • 14.1 MP • 4x Zoom',
+        tag: 'Classic Black',
+        packages: [
+          { days: 1, price: 89 },
+          { days: 3, price: 209 },
+          { days: 5, price: 359 }
+        ],
+        svg: `<svg viewBox="0 0 220 120" width="192" height="106" role="img" aria-label="Canon PowerShot A2200">
+          <rect x="24" y="24" width="172" height="76" rx="14" fill="#2b2730" stroke="#18151c" stroke-width="3"/>
+          <rect x="34" y="18" width="34" height="8" rx="3" fill="#46404d"/>
+          <rect x="148" y="34" width="32" height="16" rx="4" fill="#dfe6f2" stroke="#9aa6bd" stroke-width="1.5"/>
+          <circle cx="118" cy="62" r="29" fill="#1b1820" stroke="#6d6478" stroke-width="3"/>
+          <circle cx="118" cy="62" r="20" fill="#2f2938" stroke="#8d8299" stroke-width="2"/>
+          <circle cx="118" cy="62" r="10" fill="#172438"/>
+          <circle cx="113" cy="57" r="4" fill="#8ecae6" opacity="0.75"/>
+          <text x="42" y="54" fill="#ffffff" font-family="sans-serif" font-size="13" font-weight="700">Canon</text>
+          <text x="152" y="68" fill="#d8cce3" font-family="sans-serif" font-size="10" font-weight="700">4x</text>
+        </svg>`
+      },
+      a2300: {
+        id: 'a2300',
+        name: 'Canon PowerShot A2300',
+        colorLabel: 'ตัวเครื่องสีฟ้า • 16.0 MP • 5x Zoom',
+        tag: 'Pastel Blue',
+        packages: [
+          { days: 1, price: 99 },
+          { days: 3, price: 259 },
+          { days: 5, price: 399 }
+        ],
+        svg: `<svg viewBox="0 0 220 120" width="192" height="106" role="img" aria-label="Canon PowerShot A2300">
+          <rect x="24" y="24" width="172" height="76" rx="14" fill="#1588c9" stroke="#0d6699" stroke-width="3"/>
+          <rect x="34" y="18" width="34" height="8" rx="3" fill="#209ee6"/>
+          <rect x="148" y="34" width="32" height="16" rx="4" fill="#e8f4fc" stroke="#8ab8d6" stroke-width="1.5"/>
+          <circle cx="118" cy="62" r="29" fill="#1d2430" stroke="#9ecae6" stroke-width="3"/>
+          <circle cx="118" cy="62" r="20" fill="#2c3748" stroke="#b9dcef" stroke-width="2"/>
+          <circle cx="118" cy="62" r="10" fill="#101824"/>
+          <circle cx="113" cy="57" r="4" fill="#90e0ef" opacity="0.8"/>
+          <text x="42" y="54" fill="#ffffff" font-family="sans-serif" font-size="13" font-weight="700">Canon</text>
+          <text x="152" y="68" fill="#e6f6ff" font-family="sans-serif" font-size="10" font-weight="700">5x</text>
+        </svg>`
+      }
+    };
+
+    const STORAGE_KEY = 'jiwliwcamera_admin_bookings_v1';
+    const CHANNEL_NAME = 'jiwliwcamera_sync_channel_v1';
+    const rtChannel = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+    let state = {
+      selectedCameraId: 'a2200',
+      selectedDays: 1,
+      startDate: '',
+      pickupTime: '10:00',
+      returnTime: '18:00',
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth(),
+      bookings: [],
+      lastSavedAt: '',
+      draftIdCardDataUrl: '',
+      draftIdCardName: '',
+      editIdCardDataUrl: ''
+    };
+
+    function toIsoDate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseIsoDate(isoStr) {
+      if (!isoStr) return null;
+      const [y, m, d] = isoStr.split('-').map(Number);
+      if (!y || !m || !d) return null;
+      return new Date(y, m - 1, d);
+    }
+
+    function addDaysIso(isoStr, deltaDays) {
+      const dt = parseIsoDate(isoStr);
+      if (!dt) return '';
+      dt.setDate(dt.getDate() + deltaDays);
+      return toIsoDate(dt);
+    }
+
+    function formatThaiDate(isoStr) {
+      const dt = parseIsoDate(isoStr);
+      if (!dt) return '-';
+      return dt.toLocaleDateString('th-TH', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      });
+    }
+
+    function getRangeDates(startIso, endIso) {
+      const s = parseIsoDate(startIso);
+      const e = parseIsoDate(endIso);
+      if (!s || !e || e < s) return [];
+      const list = [];
+      const cur = new Date(s.getTime());
+      while (cur <= e) {
+        list.push(toIsoDate(cur));
+        cur.setDate(cur.getDate() + 1);
+      }
+      return list;
+    }
+
+    function compressImageFile(file, maxWidth = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+            const width = Math.max(1, Math.round((img.width || maxWidth) * scale));
+            const height = Math.max(1, Math.round((img.height || maxWidth) * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              resolve(String(reader.result || ''));
+              return;
+            }
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = String(reader.result || '');
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function loadBookingsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.bookings)) {
+            state.bookings = parsed.bookings;
+            state.lastSavedAt = parsed.lastSavedAt || '';
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Cannot read localStorage:', err);
+      }
+      const todayIso = toIsoDate(new Date());
+      state.bookings = [
+        {
+          id: 'JLW-1001',
+          cameraId: 'a2200',
+          packageDays: 3,
+          price: 209,
+          startDate: addDaysIso(todayIso, 2),
+          endDate: addDaysIso(todayIso, 4),
+          pickupTime: '10:00',
+          returnTime: '18:00',
+          customerName: 'คุณพิมพ์ (ตัวอย่าง)',
+          customerPhone: '081-234-5678',
+          customerContact: '@pim.camera',
+          idCardPhoto: '',
+          idCardFileName: '',
+          note: 'รับกล้องนัดรับ BTS สยาม',
+          status: 'booked',
+          createdAt: new Date().toISOString()
+        }
+      ];
+      persistBookings('โหลดข้อมูลตัวอย่างเริ่มต้นเรียบร้อย', false);
+    }
+
+    function persistBookings(customNote, broadcast = true) {
+      const nowLabel = customNote || `บันทึกล่าสุด ${new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}`;
+      state.lastSavedAt = nowLabel;
+      const packet = {
+        bookings: state.bookings,
+        lastSavedAt: state.lastSavedAt
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(packet));
+      } catch (err) {
+        try {
+          const slim = state.bookings.map(b => ({ ...b, idCardPhoto: '' }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ bookings: slim, lastSavedAt: `${nowLabel} (บันทึกรูปชั่วคราวในเซสชัน)` }));
+        } catch (err2) {
+          console.warn('Cannot write localStorage:', err2);
+        }
+      }
+      if (broadcast) {
+        rtChannel?.postMessage(packet);
+      }
+      updateStorageBanner();
+    }
+
+    function updateStorageBanner() {
+      const total = state.bookings.length;
+      const activeQueue = state.bookings.filter(b => b.status !== 'cancelled').length;
+      document.getElementById('storageCountLabel').textContent = total;
+      document.getElementById('storageLastSavedLabel').textContent = state.lastSavedAt || 'พร้อมใช้งานและสำรองข้อมูลได้ทันที';
+      document.getElementById('activeQueueCount').textContent = activeQueue;
+      document.getElementById('historyCountTab').textContent = total;
+    }
+
+    function getBusyDatesForCamera(cameraId, ignoreBookingId = null) {
+      const busySet = new Set();
+      state.bookings.forEach(b => {
+        if (b.id === ignoreBookingId) return;
+        if (b.cameraId !== cameraId) return;
+        if (b.status === 'cancelled' || b.status === 'returned') return;
+        getRangeDates(b.startDate, b.endDate).forEach(d => busySet.add(d));
+      });
+      return busySet;
+    }
+
+    function renderCameraCatalog() {
+      const container = document.getElementById('cameraCatalog');
+      container.innerHTML = '';
+
+      Object.values(CAMERAS).forEach(cam => {
+        const isSelectedCam = state.selectedCameraId === cam.id;
+        const card = document.createElement('div');
+        card.className = `camera-card ${isSelectedCam ? 'selected' : ''}`;
+        card.innerHTML = `
+          <div class="camera-top">
+            <span class="camera-badge">${cam.tag}</span>
+            <span class="selected-pill">รุ่นที่เลือกอยู่</span>
+          </div>
+          <div class="camera-visual">${cam.svg}</div>
+          <h3 class="camera-name">${cam.name}</h3>
+          <div class="camera-spec">${cam.colorLabel}</div>
+          <div class="package-grid">
+            ${cam.packages.map(pkg => {
+              const activePkg = isSelectedCam && state.selectedDays === pkg.days;
+              return `
+                <button type="button" class="pkg-btn ${activePkg ? 'active' : ''}" data-cam="${cam.id}" data-days="${pkg.days}">
+                  <span class="pkg-days">${pkg.days} DAY</span>
+                  <span class="pkg-price">${pkg.price} BATH</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        card.addEventListener('click', (e) => {
+          const pkgBtn = e.target.closest('.pkg-btn');
+          state.selectedCameraId = cam.id;
+          if (pkgBtn) {
+            state.selectedDays = Number(pkgBtn.dataset.days);
+          } else if (!cam.packages.some(p => p.days === state.selectedDays)) {
+            state.selectedDays = cam.packages[0].days;
+          }
+          renderAll();
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    function renderCalendar() {
+      const titleEl = document.getElementById('calMonthTitle');
+      const gridEl = document.getElementById('calDaysGrid');
+      const busySummaryEl = document.getElementById('busyDatesSummary');
+      const viewDate = new Date(state.calYear, state.calMonth, 1);
+      titleEl.textContent = viewDate.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' });
+
+      const todayIso = toIsoDate(new Date());
+      const busySet = getBusyDatesForCamera(state.selectedCameraId);
+      const endDateIso = state.startDate ? addDaysIso(state.startDate, state.selectedDays - 1) : '';
+      const selectedRange = new Set(getRangeDates(state.startDate, endDateIso));
+
+      const sortedBusy = Array.from(busySet).sort();
+      if (sortedBusy.length === 0) {
+        busySummaryEl.innerHTML = `<span style="color:#25684b; font-weight:600;">✨ ยังไม่มีวันติดคิว รุ่นนี้ว่างทุกวันครับ</span>`;
+      } else {
+        busySummaryEl.innerHTML = sortedBusy
+          .map(d => `<span class="busy-chip">${formatThaiDate(d)} • ไม่ว่าง</span>`)
+          .join('');
+      }
+
+      const firstWeekday = viewDate.getDay();
+      const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+
+      gridEl.innerHTML = '';
+      for (let i = 0; i < firstWeekday; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'day-cell empty';
+        gridEl.appendChild(empty);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const cellDate = new Date(state.calYear, state.calMonth, day);
+        const iso = toIsoDate(cellDate);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+
+        const isPast = iso < todayIso;
+        const isBusy = busySet.has(iso);
+        const inSelected = selectedRange.has(iso);
+        const isStartOrEnd = iso === state.startDate || iso === endDateIso;
+
+        if (isPast) {
+          btn.className = 'day-cell past';
+          btn.disabled = true;
+          btn.innerHTML = `<span>${day}</span>`;
+        } else if (isBusy && inSelected) {
+          btn.className = 'day-cell conflict-range';
+          btn.innerHTML = `<span>${day}</span><span class="day-subtag">คิวชน</span>`;
+          btn.title = `วันที่ ${formatThaiDate(iso)} ไม่ว่าง (คิวชนกัน)`;
+        } else if (isBusy) {
+          btn.className = 'day-cell busy';
+          btn.disabled = true;
+          btn.innerHTML = `<span>${day}</span><span class="day-subtag">ไม่ว่าง</span>`;
+          btn.title = `วันที่ ${formatThaiDate(iso)} ไม่ว่าง`;
+        } else {
+          btn.className = 'day-cell free';
+          if (inSelected) btn.classList.add('in-range');
+          if (isStartOrEnd) btn.classList.add('start-end');
+          const subLabel = isStartOrEnd ? (iso === state.startDate && iso === endDateIso ? 'รับ-คืน' : iso === state.startDate ? 'วันรับ' : 'วันคืน') : 'ว่าง';
+          btn.innerHTML = `<span>${day}</span><span class="day-subtag">${subLabel}</span>`;
+          btn.title = `คลิกเลือกเริ่มเช่าวันที่ ${formatThaiDate(iso)}`;
+          btn.addEventListener('click', () => {
+            state.startDate = iso;
+            document.getElementById('startDateInput').value = iso;
+            renderAll();
+          });
+        }
+
+        gridEl.appendChild(btn);
+      }
+    }
+
+    function updateDraftIdCardPreview() {
+      const box = document.getElementById('idCardPreviewBox');
+      const img = document.getElementById('idCardPreviewImg');
+      const label = document.getElementById('idCardFileName');
+      if (state.draftIdCardDataUrl) {
+        img.src = state.draftIdCardDataUrl;
+        label.textContent = state.draftIdCardName || 'รูปบัตรประชาชน';
+        box.classList.add('show');
+      } else {
+        img.src = '';
+        label.textContent = '';
+        box.classList.remove('show');
+      }
+    }
+
+    function updateSummaryAndValidation() {
+      const cam = CAMERAS[state.selectedCameraId];
+      const pkg = cam.packages.find(p => p.days === state.selectedDays) || cam.packages[0];
+      const startInput = document.getElementById('startDateInput');
+      const endInput = document.getElementById('endDateInput');
+      const alertBox = document.getElementById('bookingAlert');
+
+      if (!state.startDate) {
+        const tomorrow = addDaysIso(toIsoDate(new Date()), 1);
+        state.startDate = tomorrow;
+      }
+      startInput.value = state.startDate;
+      const computedEnd = addDaysIso(state.startDate, pkg.days - 1);
+      endInput.value = computedEnd;
+
+      document.getElementById('sumCamera').textContent = cam.name;
+      document.getElementById('sumPackage').textContent = `${pkg.days} วัน (${pkg.price} บาท)`;
+      document.getElementById('sumSchedule').textContent =
+        `${formatThaiDate(state.startDate)} (${state.pickupTime}) → ${formatThaiDate(computedEnd)} (${state.returnTime})`;
+      document.getElementById('sumPrice').textContent = `${pkg.price} บาท`;
+
+      const busySet = getBusyDatesForCamera(cam.id);
+      const range = getRangeDates(state.startDate, computedEnd);
+      const conflictDays = range.filter(d => busySet.has(d));
+
+      if (conflictDays.length > 0) {
+        alertBox.className = 'alert-box alert-error show';
+        alertBox.textContent = `วันที่ ${conflictDays.map(formatThaiDate).join(', ')} "ไม่ว่าง" สำหรับ ${cam.name} กรุณาเลือกวันเริ่มเช่าใหม่ครับ`;
+        return false;
+      }
+
+      alertBox.className = 'alert-box';
+      alertBox.textContent = '';
+      return true;
+    }
+
+    function statusBadgeHtml(status) {
+      const map = {
+        booked: ['จองแล้ว', 'st-booked'],
+        active: ['กำลังเช่า', 'st-active'],
+        returned: ['คืนแล้ว', 'st-returned'],
+        cancelled: ['ยกเลิกแล้ว', 'st-cancelled']
+      };
+      const [label, cls] = map[status] || ['จองแล้ว', 'st-booked'];
+      return `<span class="status-pill ${cls}">${label}</span>`;
+    }
+
+    function renderQueueTable() {
+      const tbody = document.getElementById('queueTableBody');
+      const camFilter = document.getElementById('queueCameraFilter').value;
+      const statusFilter = document.getElementById('queueStatusFilter').value;
+
+      const list = state.bookings.filter(b => {
+        if (camFilter !== 'all' && b.cameraId !== camFilter) return false;
+        if (statusFilter === 'active_only' && b.status === 'cancelled') return false;
+        if (statusFilter !== 'all' && statusFilter !== 'active_only' && b.status !== statusFilter) return false;
+        return true;
+      });
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:22px; color:var(--ink-muted);">ยังไม่มีรายการคิวในตัวกรองนี้</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(b => {
+        const cam = CAMERAS[b.cameraId] || CAMERAS.a2200;
+        return `
+          <tr>
+            <td><strong>${b.id}</strong></td>
+            <td>${cam.name}<br><span style="font-size:0.76rem; color:var(--ink-muted);">เช่า ${b.packageDays} วัน</span></td>
+            <td>${formatThaiDate(b.startDate)}<br><span style="font-size:0.76rem; color:var(--ink-muted);">${b.pickupTime} น.</span></td>
+            <td>${formatThaiDate(b.endDate)}<br><span style="font-size:0.76rem; color:var(--ink-muted);">${b.returnTime} น.</span></td>
+            <td>
+              <strong>${escapeHtml(b.customerName)}</strong><br>
+              <span style="font-size:0.76rem; color:var(--ink-muted);">📞 ${escapeHtml(b.customerPhone || '-')} • ${escapeHtml(b.customerContact)}</span>
+            </td>
+            <td><strong>${b.price} ฿</strong></td>
+            <td>${statusBadgeHtml(b.status)}</td>
+            <td>
+              ${b.status === 'booked' ? `<button type="button" class="action-mini" onclick="changeBookingStatus('${b.id}', 'active')">รับกล้อง</button>` : ''}
+              ${b.status !== 'returned' && b.status !== 'cancelled' ? `<button type="button" class="action-mini" onclick="changeBookingStatus('${b.id}', 'returned')">คืนแล้ว</button>` : ''}
+              ${b.status !== 'cancelled' ? `<button type="button" class="action-mini danger" onclick="changeBookingStatus('${b.id}', 'cancelled')">ยกเลิกคิว</button>` : ''}
+              <button type="button" class="action-mini" onclick="openEditModal('${b.id}')">แก้ไข</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderHistoryTable() {
+      const tbody = document.getElementById('historyTableBody');
+      const query = (document.getElementById('historySearchInput').value || '').trim().toLowerCase();
+      const camFilter = document.getElementById('historyCameraFilter').value;
+
+      const list = state.bookings.filter(b => {
+        if (camFilter !== 'all' && b.cameraId !== camFilter) return false;
+        if (!query) return true;
+        const camName = (CAMERAS[b.cameraId]?.name || '').toLowerCase();
+        return (
+          b.id.toLowerCase().includes(query) ||
+          (b.customerName || '').toLowerCase().includes(query) ||
+          (b.customerPhone || '').toLowerCase().includes(query) ||
+          (b.customerContact || '').toLowerCase().includes(query) ||
+          (b.note || '').toLowerCase().includes(query) ||
+          camName.includes(query)
+        );
+      });
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:22px; color:var(--ink-muted);">ไม่พบประวัติการจองในเครื่องนี้</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(b => {
+        const cam = CAMERAS[b.cameraId] || CAMERAS.a2200;
+        const createdLabel = b.createdAt
+          ? new Date(b.createdAt).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })
+          : '-';
+        const photoCell = b.idCardPhoto
+          ? `<a href="${b.idCardPhoto}" target="_blank" rel="noopener noreferrer" title="คลิกดูรูปบัตรประชาชน"><img src="${b.idCardPhoto}" class="id-thumb" alt="รูปบัตรประชาชนของ ${escapeHtml(b.customerName)}" /></a>`
+          : `<span style="font-size:0.75rem; color:var(--ink-muted);">ไม่ได้แนบรูป</span>`;
+        return `
+          <tr>
+            <td style="font-size:0.78rem; color:var(--ink-muted);">${createdLabel}</td>
+            <td><strong>${b.id}</strong></td>
+            <td>${cam.name}<br><span style="font-size:0.76rem; color:var(--ink-muted);">${b.packageDays} วัน</span></td>
+            <td>${formatThaiDate(b.startDate)} ${b.pickupTime}<br>→ ${formatThaiDate(b.endDate)} ${b.returnTime}</td>
+            <td>
+              <strong>${escapeHtml(b.customerName)}</strong><br>
+              <span style="font-size:0.76rem; color:var(--ink-muted);">📞 ${escapeHtml(b.customerPhone || '-')} • ${escapeHtml(b.customerContact)}</span>
+              ${b.note ? `<br><span style="font-size:0.74rem; color:var(--accent-rose-deep);">หมายเหตุ: ${escapeHtml(b.note)}</span>` : ''}
+            </td>
+            <td>${photoCell}</td>
+            <td><strong>${b.price} ฿</strong></td>
+            <td>${statusBadgeHtml(b.status)}</td>
+            <td>
+              <button type="button" class="action-mini" onclick="openEditModal('${b.id}')">แก้ไข</button>
+              <button type="button" class="action-mini danger" onclick="deleteHistoryItem('${b.id}')">ลบ</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.changeBookingStatus = function(id, nextStatus) {
+      const target = state.bookings.find(b => b.id === id);
+      if (!target) return;
+      target.status = nextStatus;
+      persistBookings(`อัปเดตสถานะ ${id} เป็น ${nextStatus}`);
+      renderAll();
+    };
+
+    window.deleteHistoryItem = function(id) {
+      if (!confirm(`ยืนยันลบประวัติรายการ ${id} ออกจากเครื่องนี้ใช่ไหมครับ?`)) return;
+      state.bookings = state.bookings.filter(b => b.id !== id);
+      persistBookings(`ลบประวัติ ${id} แล้ว`);
+      renderAll();
+    };
+
+    window.openEditModal = function(id) {
+      const b = state.bookings.find(item => item.id === id);
+      if (!b) return;
+      document.getElementById('editBookingId').value = b.id;
+      document.getElementById('editStartDate').value = b.startDate;
+      document.getElementById('editEndDate').value = b.endDate;
+      document.getElementById('editPickupTime').value = b.pickupTime;
+      document.getElementById('editReturnTime').value = b.returnTime;
+      document.getElementById('editCustomerName').value = b.customerName || '';
+      document.getElementById('editCustomerPhone').value = b.customerPhone || '';
+      document.getElementById('editCustomerContact').value = b.customerContact || '';
+      document.getElementById('editIdCardPhotoInput').value = '';
+      state.editIdCardDataUrl = b.idCardPhoto || '';
+      const editPreviewWrap = document.getElementById('editIdCardPreviewWrap');
+      const editPreviewImg = document.getElementById('editIdCardPreviewImg');
+      if (state.editIdCardDataUrl) {
+        editPreviewImg.src = state.editIdCardDataUrl;
+        editPreviewWrap.style.display = 'block';
+      } else {
+        editPreviewImg.src = '';
+        editPreviewWrap.style.display = 'none';
+      }
+      document.getElementById('editStatus').value = b.status;
+      document.getElementById('editNote').value = b.note || '';
+      const alertEl = document.getElementById('editAlert');
+      alertEl.className = 'alert-box alert-error';
+      alertEl.textContent = '';
+      document.getElementById('editModalBackdrop').classList.add('open');
+    };
+
+    function closeEditModal() {
+      document.getElementById('editModalBackdrop').classList.remove('open');
+    }
+
+    function renderAll() {
+      updateStorageBanner();
+      renderCameraCatalog();
+      renderCalendar();
+      updateSummaryAndValidation();
+      updateDraftIdCardPreview();
+      renderQueueTable();
+      renderHistoryTable();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.view-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === `tab-${tabName}`);
+      });
+    }
+
+    function exportJsonFile() {
+      const blob = new Blob([JSON.stringify(state.bookings, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `jiwliwcamera-history-${toIsoDate(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      persistBookings('สำรองไฟล์ .JSON เรียบร้อย');
+    }
+
+    function exportCsvFile() {
+      const headers = ['BookingID', 'Camera', 'Days', 'Price', 'StartDate', 'PickupTime', 'EndDate', 'ReturnTime', 'CustomerName', 'Phone', 'Contact', 'IdCardFile', 'Status', 'Note'];
+      const rows = state.bookings.map(b => {
+        const camName = CAMERAS[b.cameraId]?.name || b.cameraId;
+        return [
+          b.id, camName, b.packageDays, b.price, b.startDate, b.pickupTime,
+          b.endDate, b.returnTime, b.customerName, b.customerPhone || '',
+          b.customerContact, b.idCardFileName || (b.idCardPhoto ? 'attached-photo' : ''),
+          b.status, b.note || ''
+        ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
+      });
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `jiwliwcamera-history-${toIsoDate(new Date())}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      persistBookings('ดาวน์โหลดไฟล์ .CSV เรียบร้อย');
+    }
+
+    function handleImportFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const text = String(reader.result || '').trim();
+          if (file.name.toLowerCase().endsWith('.json')) {
+            const parsed = JSON.parse(text);
+            if (!Array.isArray(parsed)) throw new Error('Invalid JSON format');
+            const existingIds = new Set(state.bookings.map(b => b.id));
+            let added = 0;
+            parsed.forEach(item => {
+              if (item && item.id && item.startDate && item.endDate) {
+                if (existingIds.has(item.id)) {
+                  item.id = `${item.id}-IMP${Math.floor(Math.random() * 90 + 10)}`;
+                }
+                state.bookings.unshift(item);
+                added++;
+              }
+            });
+            persistBookings(`นำเข้าข้อมูลจากไฟล์ JSON (${added} รายการ)`);
+            renderAll();
+            alert(`นำเข้าประวัติจาก JSON สำเร็จ ${added} รายการครับ`);
+          } else {
+            alert('แนะนำให้นำเข้าไฟล์สำรองนามสกุล .json เพื่อความแม่นยำของข้อมูลครับ');
+          }
+        } catch (err) {
+          alert('ไม่สามารถอ่านไฟล์ที่เลือกได้ กรุณาตรวจสอบรูปแบบไฟล์ .json อีกครั้งครับ');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    if (rtChannel) {
+      rtChannel.onmessage = (event) => {
+        const data = event.data;
+        if (data && Array.isArray(data.bookings)) {
+          state.bookings = data.bookings;
+          state.lastSavedAt = data.lastSavedAt || 'อัปเดตสดจากอีกแท็บ';
+          renderAll();
+        }
+      };
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        try {
+          const data = JSON.parse(e.newValue);
+          if (Array.isArray(data.bookings)) {
+            state.bookings = data.bookings;
+            state.lastSavedAt = data.lastSavedAt || 'อัปเดตสดจากเบราว์เซอร์';
+            renderAll();
+          }
+        } catch (err) {
+          console.warn('Storage sync parse error:', err);
+        }
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadBookingsFromStorage();
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('btnQuickHistory').addEventListener('click', () => switchTab('history'));
+      document.getElementById('goQueueAfterSlipBtn').addEventListener('click', () => switchTab('queue'));
+
+      document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        state.calMonth--;
+        if (state.calMonth < 0) {
+          state.calMonth = 11;
+          state.calYear--;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        state.calMonth++;
+        if (state.calMonth > 11) {
+          state.calMonth = 0;
+          state.calYear++;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('startDateInput').addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        state.startDate = e.target.value;
+        const dt = parseIsoDate(state.startDate);
+        if (dt) {
+          state.calYear = dt.getFullYear();
+          state.calMonth = dt.getMonth();
+        }
+        renderAll();
+      });
+
+      document.getElementById('pickupTimeInput').addEventListener('change', (e) => {
+        state.pickupTime = e.target.value || '10:00';
+        updateSummaryAndValidation();
+      });
+
+      document.getElementById('returnTimeInput').addEventListener('change', (e) => {
+        state.returnTime = e.target.value || '18:00';
+        updateSummaryAndValidation();
+      });
+
+      document.getElementById('customerIdCardPhotoInput').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) {
+          state.draftIdCardDataUrl = '';
+          state.draftIdCardName = '';
+          updateDraftIdCardPreview();
+          return;
+        }
+        try {
+          state.draftIdCardDataUrl = await compressImageFile(file);
+          state.draftIdCardName = file.name;
+          updateDraftIdCardPreview();
+        } catch (err) {
+          alert('ไม่สามารถโหลดรูปบัตรประชาชนได้ กรุณาเลือกรูปใหม่อีกครั้ง');
+          e.target.value = '';
+        }
+      });
+
+      document.getElementById('clearIdCardBtn').addEventListener('click', () => {
+        state.draftIdCardDataUrl = '';
+        state.draftIdCardName = '';
+        document.getElementById('customerIdCardPhotoInput').value = '';
+        updateDraftIdCardPreview();
+      });
+
+      document.getElementById('editIdCardPhotoInput').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          state.editIdCardDataUrl = await compressImageFile(file);
+          const editPreviewWrap = document.getElementById('editIdCardPreviewWrap');
+          const editPreviewImg = document.getElementById('editIdCardPreviewImg');
+          editPreviewImg.src = state.editIdCardDataUrl;
+          editPreviewWrap.style.display = 'block';
+        } catch (err) {
+          alert('ไม่สามารถโหลดรูปบัตรประชาชนได้ กรุณาเลือกรูปใหม่อีกครั้ง');
+        }
+      });
+
+      document.getElementById('bookingForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!updateSummaryAndValidation()) return;
+
+        if (!state.draftIdCardDataUrl) {
+          const alertBox = document.getElementById('bookingAlert');
+          alertBox.className = 'alert-box alert-error show';
+          alertBox.textContent = 'กรุณาแนบรูปบัตรประชาชนผู้เช่าก่อนยืนยันจองคิว';
+          return;
+        }
+
+        const cam = CAMERAS[state.selectedCameraId];
+        const pkg = cam.packages.find(p => p.days === state.selectedDays) || cam.packages[0];
+        const customerName = document.getElementById('customerNameInput').value.trim();
+        const customerPhone = document.getElementById('customerPhoneInput').value.trim();
+        const customerContact = document.getElementById('customerContactInput').value.trim();
+        const note = document.getElementById('customerNoteInput').value.trim();
+
+        const newBooking = {
+          id: `JLW-${Math.floor(1000 + Math.random() * 9000)}`,
+          cameraId: cam.id,
+          packageDays: pkg.days,
+          price: pkg.price,
+          startDate: state.startDate,
+          endDate: addDaysIso(state.startDate, pkg.days - 1),
+          pickupTime: state.pickupTime,
+          returnTime: state.returnTime,
+          customerName,
+          customerPhone,
+          customerContact,
+          idCardPhoto: state.draftIdCardDataUrl,
+          idCardFileName: state.draftIdCardName,
+          note,
+          status: 'booked',
+          createdAt: new Date().toISOString()
+        };
+
+        state.bookings.unshift(newBooking);
+        persistBookings(`บันทึกคิวใหม่ ${newBooking.id} แล้ว`);
+        renderAll();
+
+        const slipMessage = [
+          `✨ ยืนยันคิวเช่ากล้อง — JIWLIWCAMERA ✨`,
+          `รหัสคิว: ${newBooking.id}`,
+          `รุ่นกล้อง: ${cam.name}`,
+          `แพ็กเกจ: ${pkg.days} วัน (${pkg.price} บาท)`,
+          `วัน-เวลารับ: ${formatThaiDate(newBooking.startDate)} เวลา ${newBooking.pickupTime} น.`,
+          `วัน-เวลาคืน: ${formatThaiDate(newBooking.endDate)} เวลา ${newBooking.returnTime} น.`,
+          `ผู้เช่า: ${customerName}`,
+          `เบอร์โทร: ${customerPhone}`,
+          `ช่องทางติดต่อ: ${customerContact}`,
+          `แนบรูปบัตรประชาชน: แนบเรียบร้อย (${newBooking.idCardFileName || 'รูปบัตรประชาชน'})`,
+          note ? `หมายเหตุ: ${note}` : null
+        ].filter(Boolean).join('\n');
+
+        document.getElementById('slipText').textContent = slipMessage;
+        const slipIdCardBox = document.getElementById('slipIdCardBox');
+        const slipIdCardImg = document.getElementById('slipIdCardImg');
+        if (newBooking.idCardPhoto) {
+          slipIdCardImg.src = newBooking.idCardPhoto;
+          slipIdCardBox.style.display = 'block';
+        } else {
+          slipIdCardImg.src = '';
+          slipIdCardBox.style.display = 'none';
+        }
+        document.getElementById('bookingSlip').classList.add('show');
+
+        document.getElementById('customerNameInput').value = '';
+        document.getElementById('customerPhoneInput').value = '';
+        document.getElementById('customerContactInput').value = '';
+        document.getElementById('customerIdCardPhotoInput').value = '';
+        document.getElementById('customerNoteInput').value = '';
+        state.draftIdCardDataUrl = '';
+        state.draftIdCardName = '';
+        updateDraftIdCardPreview();
+      });
+
+      document.getElementById('copySlipBtn').addEventListener('click', () => {
+        const text = document.getElementById('slipText').textContent;
+        navigator.clipboard?.writeText(text).then(() => {
+          alert('คัดลอกข้อความยืนยันการจองเรียบร้อยแล้วครับ');
+        }).catch(() => {
+          alert('สามารถลากคลุมข้อความในกรอบใบจองเพื่อคัดลอกได้เลยครับ');
+        });
+      });
+
+      document.getElementById('queueCameraFilter').addEventListener('change', renderQueueTable);
+      document.getElementById('queueStatusFilter').addEventListener('change', renderQueueTable);
+      document.getElementById('historySearchInput').addEventListener('input', renderHistoryTable);
+      document.getElementById('historyCameraFilter').addEventListener('change', renderHistoryTable);
+
+      document.getElementById('btnExportJson').addEventListener('click', exportJsonFile);
+      document.getElementById('btnExportJson2').addEventListener('click', exportJsonFile);
+      document.getElementById('btnExportCsv').addEventListener('click', exportCsvFile);
+      document.getElementById('btnExportCsv2').addEventListener('click', exportCsvFile);
+
+      document.getElementById('btnImportTrigger').addEventListener('click', () => {
+        document.getElementById('importFileInput').click();
+      });
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        if (e.target.files?.[0]) handleImportFile(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnClearAllHistory').addEventListener('click', () => {
+        if (!confirm('ยืนยันล้างประวัติในเครื่องแอดมินทั้งหมดใช่ไหมครับ? แนะนำให้สำรองไฟล์ก่อนล้างครับ')) return;
+        state.bookings = [];
+        persistBookings('ล้างประวัติทั้งหมดเรียบร้อย');
+        renderAll();
+      });
+
+      document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
+      document.getElementById('editBookingForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editBookingId').value;
+        const b = state.bookings.find(item => item.id === id);
+        if (!b) return;
+
+        const nextStart = document.getElementById('editStartDate').value;
+        const nextEnd = document.getElementById('editEndDate').value;
+        const nextStatus = document.getElementById('editStatus').value;
+        const alertEl = document.getElementById('editAlert');
+
+        if (nextEnd < nextStart) {
+          alertEl.textContent = 'วันที่คืนกล้องต้องไม่ก่อนวันที่เริ่มเช่าครับ';
+          alertEl.classList.add('show');
+          return;
+        }
+
+        if (nextStatus !== 'cancelled' && nextStatus !== 'returned') {
+          const busySet = getBusyDatesForCamera(b.cameraId, b.id);
+          const overlap = getRangeDates(nextStart, nextEnd).filter(d => busySet.has(d));
+          if (overlap.length > 0) {
+            alertEl.textContent = `วันที่ ${overlap.map(formatThaiDate).join(', ')} "ไม่ว่าง" (คิวชนกับรายการอื่น) ครับ`;
+            alertEl.classList.add('show');
+            return;
+          }
+        }
+
+        b.startDate = nextStart;
+        b.endDate = nextEnd;
+        b.pickupTime = document.getElementById('editPickupTime').value;
+        b.returnTime = document.getElementById('editReturnTime').value;
+        b.customerName = document.getElementById('editCustomerName').value.trim();
+        b.customerPhone = document.getElementById('editCustomerPhone').value.trim();
+        b.customerContact = document.getElementById('editCustomerContact').value.trim();
+        if (state.editIdCardDataUrl) {
+          b.idCardPhoto = state.editIdCardDataUrl;
+        }
+        b.status = nextStatus;
+        b.note = document.getElementById('editNote').value.trim();
+
+        persistBookings(`แก้ไขข้อมูลคิว ${b.id} เรียบร้อย`);
+        closeEditModal();
+        renderAll();
+      });
+
+      renderAll();
+    });
+  </script>
+</body>
+</html>
